@@ -123,3 +123,10 @@ test('pause and resume update annual totals', async (t) => {
     14588,
   )
 })
+import { dueThisWeek } from './model.js'
+test('seven UTC dates include today and exclude paused plans', () => {
+  const plans = ['2026-12-29', '2027-01-04', '2027-01-05'].map(due =>
+    ({ active: true, cents: 100, due }))
+  plans.push({ active: false, due: '2027-01-01', cents: 400 })
+  assert.equal(dueThisWeek(plans, '2026-12-29'), 200)
+})
