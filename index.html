@@ -186,9 +186,9 @@
         refresh({ ...data, action: form.getAttribute('id') }, form)
       }
     const money = (c) => '€' + (c / 100).toFixed(2)
-    function render({ plans, annual, today }) {
+    function render({ plans, annual, today, dueWeek }) {
       el('summary').textContent =
-        money(annual / 12) +
+        money(dueWeek) + ' due in 7 days   ·   ' + money(annual / 12) +
         ' monthly average   ·   ' +
         money(annual) +
         ' annualized   ·   ' +

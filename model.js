@@ -17,6 +17,14 @@ export function next(start, cycle, today) {
     offset += step
   }
 }
+export function dueThisWeek(plans, today) {
+  const end = new Date(today)
+  end.setUTCDate(end.getUTCDate() + 7)
+  const cutoff = end.toISOString().slice(0, 10)
+  return plans.reduce((sum, plan) =>
+    plan.active && plan.due >= today && plan.due < cutoff
+      ? sum + plan.cents : sum, 0)
+}
 export function list(db) {
   const today = new Date().toISOString().slice(0, 10)
   const plans = db.prepare('SELECT * FROM plans').all()
@@ -27,7 +35,7 @@ export function list(db) {
       plan.due = next(plan.start, plan.cycle, today)
     }
   plans.sort((a, b) => (a.due || 'z').localeCompare(b.due || 'z'))
-  return { plans, annual, today }
+  return { plans, annual, today, dueWeek: dueThisWeek(plans, today) }
 }
 export function change(db, { action, id, name, cents, cycle, start, active }) {
   if (
